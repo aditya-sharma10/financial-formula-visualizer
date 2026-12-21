@@ -43,12 +43,12 @@ jobs:
           html = path.read_text(encoding="utf-8")
 
           # Remove the CORS-blocked third-party model loader; use the local enemy model.
-          import_line = "import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';\\n"
+          import_line = "import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';\n"
           assert import_line in html, "Expected GLTFLoader import was not found"
           html = html.replace(import_line, "", 1)
 
           start = html.find("function loadExternalEnemy(fallback){")
-          end = html.find("\\nfunction buildWorld(){", start)
+          end = html.find("\nfunction buildWorld(){", start)
           assert start >= 0 and end > start, "External enemy loader function was not found"
           html = html[:start] + "// Built-in local Ash Wraith; no third-party model request." + html[end:]
           call = "enemy=makeEnemy(0,-13);targets.push(enemy);loadExternalEnemy(enemy);"
@@ -57,7 +57,7 @@ jobs:
 
           # The previous UI registered start() but the function was missing.
           assert "function updateHUD()" in html
-          start_fn = "function start(){if(started)return;started=true;document.getElementById('intro').style.display='none';document.getElementById('error').style.display='none';updateHUD();toast('WELCOME TO THE KINGDOM OF CAPITAL');}\\n"
+          start_fn = "function start(){if(started)return;started=true;document.getElementById('intro').style.display='none';document.getElementById('error').style.display='none';updateHUD();toast('WELCOME TO THE KINGDOM OF CAPITAL');}\n"
           html = html.replace("function updateHUD()", start_fn + "function updateHUD()", 1)
 
           # The enemy root is a Group. Flash its child meshes instead of accessing root.material.
@@ -79,7 +79,7 @@ jobs:
             setTimeout(()=>{for(const x of materials){x.material.emissive.copy(x.color);x.material.emissiveIntensity=x.intensity;}},170);
           }"""
           start = html.find("function flashTarget(t){")
-          end = html.find("\\nfunction interact()", start)
+          end = html.find("\nfunction interact()", start)
           assert start >= 0 and end > start, "Could not locate enemy hit flash handler"
           html = html[:start] + flash + html[end:]
 
