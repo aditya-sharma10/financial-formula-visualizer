@@ -124,10 +124,9 @@ if (!verify.includes(spawnAnchor)) {
 } else {
   verify = verify.replace(spawnAnchor, spawnPatch);
 }
-const timeoutAnchor = "      timeout: 90000,";
-if (verify.includes(timeoutAnchor)) {
-  verify = verify.replace(timeoutAnchor, "      timeout: 240000,");
-} else if (!verify.includes("timeout: 240000,")) {
+if (/^\\s*timeout:\\s*90000,\\s*$/m.test(verify)) {
+  verify = verify.replace(/^([ \\t]*)timeout:\\s*90000,/m, '$1timeout: 240000,');
+} else if (!/timeout:\\s*240000,/.test(verify)) {
   throw new Error('Arcana integration: browser timeout anchor not found.');
 }
 await writeFile(verifyPath, verify, 'utf8');
