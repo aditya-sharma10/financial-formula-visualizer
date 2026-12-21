@@ -59,3 +59,8 @@ Useful ideas include animation retargeting, foot IK, a character-controller insp
 ## Deliberate product decision
 
 Arcana is a simulation game taught through quests. Players do not type equations. They choose among plausible courses of action, observe effects on treasury, debt, trade and prosperity, and then receive an explanation of the financial principle. The underlying model may use arithmetic, but the player interface is decision-first.
+
+
+## Validation status
+
+The pull request workflow runs the upstream Veilspire unit suite, Arcana economy tests, and a Vite production build. GitHub Pages deployment is restricted to pushes on the default branch after merge.

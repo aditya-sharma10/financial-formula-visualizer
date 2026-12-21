@@ -1,6 +1,15 @@
 name: Arcana CI and GitHub Pages
 
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "engine/veilspire"
+      - "arcana-core/**"
+      - "scripts/**"
+      - "docs/**"
+      - "ATTRIBUTION.md"
+      - ".gitmodules"
   push:
     branches: [main]
     paths:
@@ -10,13 +19,15 @@ on:
       - "docs/**"
       - "ATTRIBUTION.md"
       - ".gitmodules"
-      - ".github/workflows/deploy-arcana.yml"
-  pull_request:
-    branches: [main]
-  workflow_dispatch:
 
 permissions:
   contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: arcana-pages-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -52,14 +63,12 @@ jobs:
           retention-days: 5
 
   deploy:
-    if: github.event_name != 'pull_request'
+    if: github.event_name == 'push'
     needs: build
     runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
     environment:
       name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Deploy Arcana to GitHub Pages
         id: deployment
