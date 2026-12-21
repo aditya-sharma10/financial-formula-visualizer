@@ -108,6 +108,31 @@ Useful ideas include avatar customisation, animation retargeting, foot IK and a 
 - https://github.com/hdevx/3D-Action-RPG-JavaScript — Babylon.js RPG/scene-builder reference, but the repository metadata has no declared licence. Do not copy code or bundled models/textures without explicit permission or a clear licence.
 - Other repositories with unclear or non-commercial-only terms remain excluded from code and asset imports.
 
+### Economia.js — strongest market-simulation reference
+
+Repository: https://github.com/Jimimimi/economia  
+Licence: MIT.  
+Maintenance note: legacy JavaScript project; latest recorded source push is from 2017.
+
+This is the best direct fit for Arcana's simulation layer. Its model represents economic agents with roles, inventories, needs and production/consumption rules; agents submit bids and asks, trade commodities, and update price beliefs from market outcomes. It gives us a useful design for farmers, miners, millers, blacksmiths, merchants and households interacting through a shared market. It is old ES5-style code with stochastic decisions and should **not** be dropped in as a dependency. Port the useful concepts into a small Arcana-native, deterministic simulation with seeded randomness and explicit tests.
+
+### EconGames — microeconomics learning reference only
+
+Repository: https://github.com/ihelfrich/EconGames
+
+This TypeScript/Phaser project demonstrates buyer/seller agents, perfect competition, monopoly, oligopoly, consumer/producer surplus and deadweight loss, with live supply/demand charts and transaction feedback. It is valuable for how to make market behaviour visually legible. However, GitHub reports no licence metadata and the repository has no separate LICENSE file, even though its README describes an MIT licence. Do not copy its code until the licensing status is clarified; use it as a design reference only.
+
+### Low-Poly City — settlement simulation architecture reference
+
+Repository: https://github.com/LatridellActiveX/lowpoly-city
+
+Its README describes a clean separation between simulation rules/data, Three.js rendering, UI and game-loop wiring. Useful systems include production chains, goods delivery, demand/growth, tax income, operating costs, capacity outages and deterministic visual state. This aligns closely with Arcana's planned settlement economy, but the repository has no declared licence metadata or LICENSE file. Do not copy code or assets; use only the publicly described architecture as a design reference.
+
+### Other 3D city references not imported
+
+- https://github.com/xcryosa/city — Three.js city-building and infrastructure simulation, but the repository explicitly says no licence has been added; no copying.
+- https://github.com/lo-th/3d.city — a substantial Three.js/Micropolis-style city project, but GitHub reports no declared licence; no copying.
+
 ## Reuse policy
 
 Arcana has one 3D engine and one authoritative owner for each core system. Veilspire owns rendering, player/camera, world collision, combat, NPC interaction and RPG progression. Arcana owns the finance economy, market rules, finance quest content and learning reports. External projects are added as targeted dependencies only when they provide a missing capability without duplicating those owners. All imported source and assets require a recorded licence/provenance entry before merging.
