@@ -2,7 +2,7 @@ const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => 
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
 })[char]);
 
-const formatNumber = (value) => Math.round(value).toLocaleString('en-US');
+const formatNumber = (value) => typeof value === 'number' ? Math.round(value).toLocaleString('en-US') : String(value);
 
 export class FinanceQuestBoard {
   constructor(container, { economy, onReward = null, onToast = null } = {}) {
