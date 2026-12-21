@@ -63,4 +63,4 @@ Arcana is a simulation game taught through quests. Players do not type equations
 
 ## Validation status
 
-The pull request workflow runs the upstream Veilspire unit suite, Arcana economy tests, and a Vite production build. GitHub Pages deployment is restricted to pushes on the default branch after merge.
+The pull request workflow installs Chromium, runs the upstream Veilspire unit suite and Arcana economy tests, checks protected-IP identifiers, builds the Vite production bundle, and launches the game in Playwright across desktop and mobile layouts. The browser smoke test also opens the Royal Exchange and verifies that the first finance quest presents three decisions. GitHub Pages deployment is restricted to pushes on the default branch after merge.
