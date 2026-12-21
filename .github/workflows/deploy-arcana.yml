@@ -1,6 +1,7 @@
 name: Arcana CI and GitHub Pages
 
 on:
+  workflow_dispatch:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
     branches: [main]
@@ -9,6 +10,8 @@ on:
       - "arcana-core/**"
       - "scripts/**"
       - "docs/**"
+      - "README.md"
+      - "arcana/**"
       - "ATTRIBUTION.md"
       - ".gitmodules"
   push:
