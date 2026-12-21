@@ -51,12 +51,15 @@ Do not merge Roseblox as a second game engine. Use it as an engineering referenc
 ## Milestone 2 — living market and seasonal simulation
 
 - Model goods with stock, production capacity, input costs, local demand, supply and market price.
+- Represent selected producers and consumers as simple economic agents (farmers, millers, smiths, merchants and households) with needs, inventories and production/consumption rules. Let them trade through one transparent market-clearing step per season.
 - Player actions (pricing, production allocation, purchasing, storage and trade route decisions) change quantities sold, inventory and cash receipts.
+- Use an Arcana-native order book/market-clearing model inspired by the MIT-licensed legacy project Economia.js; port concepts only, replace non-deterministic behaviour with seeded simulation and cover it with unit tests.
+- Use market-structure teaching ideas (competition, monopoly and oligopoly) from EconGames as design references only; its licence needs clarification before any source reuse.
 - Add market events such as weather disruption, harvest variance, caravan arrivals and festival demand.
 - Separate spendable treasury cash from inventory value and customer receivables. Add wages, supplier payments, upkeep, interest and partner distributions to the seasonal cash ledger.
 - Show the outcome with an accessible market board: stock left, units sold, revenue received, costs paid and cash remaining.
 
-**Acceptance:** controlled scenarios demonstrate that changing price or supply changes demand/units sold; income is not treated as cash until received; season results reconcile to the model's transactions; unit tests cover boundary cases and event effects.
+**Acceptance:** controlled scenarios demonstrate that changing price or supply changes demand/units sold; agent inventories and production/consumption reconcile across each market tick; income is not treated as cash until received; season results reconcile to the model's transactions; unit tests cover boundary cases and event effects.
 
 ## Milestone 3 — finance quest campaign
 
