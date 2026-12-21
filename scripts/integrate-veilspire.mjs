@@ -11,6 +11,7 @@ const mainPath = path.join(srcRoot, 'main.js');
 const indexPath = path.join(engineRoot, 'index.html');
 const packagePath = path.join(engineRoot, 'package.json');
 const browserLaunchPath = path.join(engineRoot, 'scripts', 'browser-launch.mjs');
+const verifyPath = path.join(engineRoot, 'scripts', 'verify.mjs');
 
 await cp(arcanaSource, path.join(srcRoot, 'arcana'), { recursive: true, force: true });
 await cp(testsSource, path.join(engineRoot, 'tests', 'unit'), { recursive: true, force: true });
@@ -92,6 +93,45 @@ if (!browserLaunch.includes('state.financeChoiceCount >= 3')) {
   browserLaunch = browserLaunch.replace(passAnchor, passPatch);
 }
 await writeFile(browserLaunchPath, browserLaunch, 'utf8');
+
+// Keep the upstream verifier intact except for CI reliability and diagnostics.
+// Playwright checks six desktop/mobile profiles, so the former 90-second
+// parent timeout could kill a healthy but slower CI run before it finished.
+let verify = await readFile(verifyPath, 'utf8');
+const spawnAnchor = `  const result = spawnSync(command, args, {
+    cwd: ROOT,
+    encoding: 'utf8',
+    env: { ...process.env, ...options.env },
+    maxBuffer: 20 * 1024 * 1024,
+    ...options,
+  });
+  const log = \`\${result.stdout || ''}\${result.stderr || ''}\\nexit=\${result.status}\\n\`;
+`;
+const spawnPatch = `  const { env: extraEnv, ...spawnOptions } = options;
+  const result = spawnSync(command, args, {
+    cwd: ROOT,
+    encoding: 'utf8',
+    maxBuffer: 20 * 1024 * 1024,
+    ...spawnOptions,
+    env: { ...process.env, ...extraEnv },
+  });
+  const log = \`\${result.stdout || ''}\${result.stderr || ''}\${result.error ? \`\\nspawnError=\${result.error.stack || result.error}\` : ''}\\nexit=\${result.status}\\nsignal=\${result.signal ?? 'none'}\\n\`;
+`;
+if (!verify.includes(spawnAnchor)) {
+  if (!verify.includes('const { env: extraEnv, ...spawnOptions } = options;')) {
+    throw new Error('Arcana integration: verifier spawn-options anchor not found.');
+  }
+} else {
+  verify = verify.replace(spawnAnchor, spawnPatch);
+}
+const timeoutAnchor = "      timeout: 90000,";
+if (verify.includes(timeoutAnchor)) {
+  verify = verify.replace(timeoutAnchor, "      timeout: 240000,");
+} else if (!verify.includes("timeout: 240000,")) {
+  throw new Error('Arcana integration: browser timeout anchor not found.');
+}
+await writeFile(verifyPath, verify, 'utf8');
+
 
 let html = await readFile(indexPath, 'utf8');
 html = html.replace('<title>Veilspire</title>', '<title>Arcana — Kingdom of Capital</title>');
