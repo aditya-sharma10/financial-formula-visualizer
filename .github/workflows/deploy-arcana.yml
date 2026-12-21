@@ -97,7 +97,7 @@ jobs:
           assert "loadExternalEnemy" not in html, "External enemy loader remains"
           path.write_text(html, encoding="utf-8")
           print("Arcana patch checks passed.")
-
+          PY
           test -s dist/index.html
           grep -q '<title>Arcana' dist/index.html
           ! grep -q 'vinish-models.pages.dev' dist/index.html
