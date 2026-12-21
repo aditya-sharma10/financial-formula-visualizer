@@ -64,3 +64,50 @@ Arcana is a simulation game taught through quests. Players do not type equations
 ## Validation status
 
 The pull request workflow installs Chromium, runs the upstream Veilspire unit suite and Arcana economy tests, checks protected-IP identifiers, builds the Vite production bundle, and launches the game in Playwright across desktop and mobile layouts. The browser smoke test also opens the Royal Exchange and verifies that the first finance quest presents three decisions. GitHub Pages deployment is restricted to pushes on the default branch after merge.
+
+
+## Additional GitHub sources reviewed — 21 December 2026
+
+### Roseblox — selective engineering reference
+
+Repository: https://github.com/rosebudai/roseblox  
+Licence: MIT.
+
+Roseblox provides a Three.js/Rapier character-controls package and a complete RPG template. Its published template owns player movement, camera, physics, interactions, dialogue, quests, combat, inventory, pause/focus and UI state. Those responsibilities substantially overlap with Veilspire, so Arcana will **not** combine both engines or copy the full template. Its useful contribution is a reference for clean system boundaries, physics/collision patterns, dialogue focus handling and additional automated RPG test cases.
+
+### Gobkit Free 3D Assets — candidate art source
+
+Repository: https://github.com/Ariescar/gobkit-free-assets  
+Asset terms stated by the repository: CC0 1.0 Universal.
+
+The repository describes rigged and animated GLB characters (including idle, walk, attack and death motion) plus animals and nature props. It is a promising source for placeholder enemies, wildlife and environment dressing. Import assets selectively, verify the exact model and animation entries against the CC0 manifest, normalise scale/facing, and include an asset inventory in Arcana. Do not load production assets from an uncontrolled third-party URL at runtime; vendor approved files into the project.
+
+### Holokat Game Assets — candidate art source
+
+Repository: https://github.com/holokat/game-assets  
+Repository licence metadata: MIT.
+
+This is a potentially useful source of character, armour, farm/building and visual-effect assets. The repository-level MIT metadata is a starting point, not a substitute for checking asset-specific notices or embedded provenance. No model is imported yet. Before use, record the asset path, author, licence/notice and any restrictions in an asset manifest.
+
+### Market Pricing — economic algorithm reference
+
+Repository: https://github.com/DrPaulBrewer/market-pricing  
+Licence: MIT. Last recorded push in repository metadata: 1 June 2020.
+
+This small JavaScript package implements supply/demand queue helpers and competitive-equilibrium price calculations. It is useful as a reference for a later market simulation where player pricing affects buyer demand, stock and clearing price. Because it is old and is not required by the first playable slice, Arcana should first implement and test a small, transparent in-house market model rather than add a stale runtime dependency.
+
+### VRM Game Starter — character/editor reference
+
+Repository: https://github.com/norio/vrm-game-starter  
+Source licence: MIT. Sample VRM and animation assets have separate terms.
+
+Useful ideas include avatar customisation, animation retargeting, foot IK and a level/scene editor. Its WebGPU renderer and controller would duplicate Veilspire's WebGL 2 stack. Treat it as a later design reference only; do not copy the bundled sample avatars without checking their separate asset licences.
+
+### Repositories not approved for source import
+
+- https://github.com/hdevx/3D-Action-RPG-JavaScript — Babylon.js RPG/scene-builder reference, but the repository metadata has no declared licence. Do not copy code or bundled models/textures without explicit permission or a clear licence.
+- Other repositories with unclear or non-commercial-only terms remain excluded from code and asset imports.
+
+## Reuse policy
+
+Arcana has one 3D engine and one authoritative owner for each core system. Veilspire owns rendering, player/camera, world collision, combat, NPC interaction and RPG progression. Arcana owns the finance economy, market rules, finance quest content and learning reports. External projects are added as targeted dependencies only when they provide a missing capability without duplicating those owners. All imported source and assets require a recorded licence/provenance entry before merging.
