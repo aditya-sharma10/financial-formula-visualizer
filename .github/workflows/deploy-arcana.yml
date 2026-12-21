@@ -30,78 +30,22 @@ jobs:
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v6
 
-      - name: Build and repair Arcana browser build
+      - name: Build Arcana site
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p dist
           base64 --decode arcana/index.html.gz.b64 | gzip --decompress > dist/index.html
-          python - <<'PY'
-          from pathlib import Path
-
-          path = Path("dist/index.html")
-          html = path.read_text(encoding="utf-8")
-
-          # Remove the CORS-blocked third-party model loader; use the local enemy model.
-          import_line = "import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';\n"
-          assert import_line in html, "Expected GLTFLoader import was not found"
-          html = html.replace(import_line, "", 1)
-
-          start = html.find("function loadExternalEnemy(fallback){")
-          end = html.find("\nfunction buildWorld(){", start)
-          assert start >= 0 and end > start, "External enemy loader function was not found"
-          html = html[:start] + "// Built-in local Ash Wraith; no third-party model request." + html[end:]
-          call = "enemy=makeEnemy(0,-13);targets.push(enemy);loadExternalEnemy(enemy);"
-          assert call in html, "External enemy loader call was not found"
-          html = html.replace(call, "enemy=makeEnemy(0,-13);targets.push(enemy);", 1)
-
-          # The previous UI registered start() but the function was missing.
-          assert "function updateHUD()" in html
-          start_fn = "function start(){if(started)return;started=true;document.getElementById('intro').style.display='none';document.getElementById('error').style.display='none';updateHUD();toast('WELCOME TO THE KINGDOM OF CAPITAL');}\n"
-          html = html.replace("function updateHUD()", start_fn + "function updateHUD()", 1)
-
-          # The enemy root is a Group. Flash its child meshes instead of accessing root.material.
-          flash = """function flashTarget(t){
-            const materials=[];
-            const meshes=[];
-            if(t.isMesh) meshes.push(t);
-            t.traverse?.(o=>{if(o!==t && o.isMesh) meshes.push(o);});
-            for(const mesh of meshes){
-              if(!mesh.material) continue;
-              const list=Array.isArray(mesh.material)?mesh.material:[mesh.material];
-              for(const m of list){
-                if(m.emissive){
-                  materials.push({material:m,color:m.emissive.clone(),intensity:m.emissiveIntensity});
-                  m.emissive.set('#ff9a48');m.emissiveIntensity=1.2;
-                }
-              }
-            }
-            setTimeout(()=>{for(const x of materials){x.material.emissive.copy(x.color);x.material.emissiveIntensity=x.intensity;}},170);
-          }"""
-          start = html.find("function flashTarget(t){")
-          end = html.find("\nfunction interact()", start)
-          assert start >= 0 and end > start, "Could not locate enemy hit flash handler"
-          html = html[:start] + flash + html[end:]
-
-          # Accept the fully parenthesised WACC expression shown in the spellbook.
-          old_formula = "'wacc=(e/v)*re+(d/v)*rd*(1-t)'"
-          assert old_formula in html, "WACC validator pattern not found"
-          html = html.replace(old_formula, old_formula + ",'wacc=(e/v*re)+(d/v*rd*(1-t))'", 1)
-
-          # Prevent Space from scrolling the page while jumping.
-          html = html.replace("document.addEventListener('keydown',e=>{keys[e.code]=true;",
-                              "document.addEventListener('keydown',e=>{if(e.code==='Space')e.preventDefault();keys[e.code]=true;", 1)
-
-          assert "function start()" in html, "Start function patch failed"
-          assert "GLTFLoader" not in html and "vinish-models.pages.dev" not in html, "External model request remains"
-          assert "loadExternalEnemy" not in html, "External enemy loader remains"
-          path.write_text(html, encoding="utf-8")
-          print("Arcana patch checks passed.")
-          PY
-          test -s dist/index.html
-          grep -q '<title>Arcana' dist/index.html
-          ! grep -q 'vinish-models.pages.dev' dist/index.html
+          base64 --decode arcana/module.js.gz.b64 | gzip --decompress > dist/module.js
           cp arcana/README.md dist/ABOUT.md
+          test -s dist/index.html
+          test -s dist/module.js
+          grep -q 'src="./module.js"' dist/index.html
+          grep -q 'Where <em>wealth</em>' dist/index.html
+          ! grep -q 'vinish-models.pages.dev' dist/index.html
+          ! grep -q 'GLTFLoader' dist/module.js
+          node --check dist/module.js
+          echo "Arcana HTML and JavaScript checks passed."
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5
