@@ -50,14 +50,19 @@ jobs:
         working-directory: engine/veilspire
         run: npm ci
 
+      - name: Install Chromium for browser smoke tests
+        working-directory: engine/veilspire
+        run: npx playwright install --with-deps chromium
+
       - name: Integrate Arcana simulation and quests
         run: node scripts/integrate-veilspire.mjs
 
-      - name: Run game and finance-simulation checks
+      - name: Run unit, IP, production-build and browser checks
         working-directory: engine/veilspire
-        run: npm run check
+        run: npm run verify
 
       - name: Upload GitHub Pages artifact
+        if: github.event_name == 'push'
         uses: actions/upload-pages-artifact@v5
         with:
           path: engine/veilspire/dist
