@@ -1,0 +1,3 @@
+[submodule "engine/veilspire"]
+  path = engine/veilspire
+  url = https://github.com/Lunaneco/veilspire.git
