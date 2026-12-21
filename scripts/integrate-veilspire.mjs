@@ -53,8 +53,8 @@ if (!main.includes('financeQuestBoard.update(engine.input')) {
   main = main.replace(inputAnchor, inputPatch);
 }
 
-const debugAnchor = "worldState,\\n    equipment,";
-const debugPatch = "worldState, financeQuestBoard,\\n    equipment,";
+const debugAnchor = "worldState,\n    equipment,";
+const debugPatch = "worldState, financeQuestBoard,\n    equipment,";
 if (!main.includes('worldState, financeQuestBoard,')) {
   if (!main.includes(debugAnchor)) throw new Error('Veilspire integration: development inspection anchor not found.');
   main = main.replace(debugAnchor, debugPatch);
@@ -66,27 +66,27 @@ let browserLaunch = await readFile(browserLaunchPath, 'utf8');
 browserLaunch = browserLaunch.replace("state.title === 'Veilspire'", "state.title === 'Arcana — Kingdom of Capital'");
 
 const browserAnchor = "      const controlRoot = document.querySelector('#mobile-controls');";
-const browserPatch = "      const financeTrigger = document.querySelector('.arcana-ledger-trigger');\\n" +
-  "      const financeBoardPresent = !!financeTrigger && !!window.__game.financeQuestBoard;\\n" +
-  "      financeTrigger?.click();\\n" +
-  "      const financeBoardOpens = document.querySelector('.arcana-finance-overlay')?.classList.contains('open') === true;\\n" +
-  "      const financeChoiceCount = document.querySelectorAll('.arcana-finance-choice').length;\\n" +
-  "      document.querySelector('.arcana-finance-close')?.click();\\n" +
+const browserPatch = "      const financeTrigger = document.querySelector('.arcana-ledger-trigger');\n" +
+  "      const financeBoardPresent = !!financeTrigger && !!window.__game.financeQuestBoard;\n" +
+  "      financeTrigger?.click();\n" +
+  "      const financeBoardOpens = document.querySelector('.arcana-finance-overlay')?.classList.contains('open') === true;\n" +
+  "      const financeChoiceCount = document.querySelectorAll('.arcana-finance-choice').length;\n" +
+  "      document.querySelector('.arcana-finance-close')?.click();\n" +
   browserAnchor;
 if (!browserLaunch.includes('const financeBoardPresent')) {
   if (!browserLaunch.includes(browserAnchor)) throw new Error('Veilspire integration: browser smoke-test anchor not found.');
   browserLaunch = browserLaunch.replace(browserAnchor, browserPatch);
 }
 
-const stateAnchor = "        title: document.title,\\n        hasCanvas:";
-const statePatch = "        title: document.title,\\n        financeBoardPresent,\\n        financeBoardOpens,\\n        financeChoiceCount,\\n        hasCanvas:";
+const stateAnchor = "        title: document.title,\n        hasCanvas:";
+const statePatch = "        title: document.title,\n        financeBoardPresent,\n        financeBoardOpens,\n        financeChoiceCount,\n        hasCanvas:";
 if (!browserLaunch.includes('financeChoiceCount,')) {
   if (!browserLaunch.includes(stateAnchor)) throw new Error('Veilspire integration: browser result anchor not found.');
   browserLaunch = browserLaunch.replace(stateAnchor, statePatch);
 }
 
-const passAnchor = "      && state.hasCanvas\\n      && (!state.respawn";
-const passPatch = "      && state.hasCanvas\\n      && state.financeBoardPresent\\n      && state.financeBoardOpens\\n      && state.financeChoiceCount >= 3\\n      && (!state.respawn";
+const passAnchor = "      && state.hasCanvas\n      && (!state.respawn";
+const passPatch = "      && state.hasCanvas\n      && state.financeBoardPresent\n      && state.financeBoardOpens\n      && state.financeChoiceCount >= 3\n      && (!state.respawn";
 if (!browserLaunch.includes('state.financeChoiceCount >= 3')) {
   if (!browserLaunch.includes(passAnchor)) throw new Error('Veilspire integration: browser pass-condition anchor not found.');
   browserLaunch = browserLaunch.replace(passAnchor, passPatch);
@@ -100,7 +100,7 @@ await writeFile(indexPath, html, 'utf8');
 const packageJson = JSON.parse(await readFile(packagePath, 'utf8'));
 packageJson.name = 'arcana-kingdom-of-capital';
 packageJson.description = 'Arcana — a third-person fantasy kingdom and finance simulation game.';
-await writeFile(packagePath, JSON.stringify(packageJson, null, 2) + '\\n', 'utf8');
+await writeFile(packagePath, JSON.stringify(packageJson, null, 2) + '\n', 'utf8');
 
 if (!main.includes('financeQuestBoard.update(engine.input')) throw new Error('Arcana input hook missing.');
 if (!main.includes('worldState, financeQuestBoard,')) throw new Error('Arcana inspector reference missing.');
