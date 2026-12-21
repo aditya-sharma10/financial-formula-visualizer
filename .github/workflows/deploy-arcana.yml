@@ -1,12 +1,24 @@
-name: Deploy Arcana to GitHub Pages
+name: Arcana CI and GitHub Pages
 
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "engine/veilspire"
+      - "arcana-core/**"
+      - "scripts/**"
+      - "docs/**"
+      - "ATTRIBUTION.md"
+      - ".gitmodules"
   push:
     branches: [main]
     paths:
-      - "arcana/**"
-      - ".github/workflows/deploy-arcana.yml"
-  workflow_dispatch:
+      - "engine/veilspire"
+      - "arcana-core/**"
+      - "scripts/**"
+      - "docs/**"
+      - "ATTRIBUTION.md"
+      - ".gitmodules"
 
 permissions:
   contents: read
@@ -14,44 +26,50 @@ permissions:
   id-token: write
 
 concurrency:
-  group: github-pages
+  group: arcana-pages-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository and game foundation
+        uses: actions/checkout@v6
+        with:
+          submodules: recursive
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: engine/veilspire/package-lock.json
+
+      - name: Install game dependencies
+        working-directory: engine/veilspire
+        run: npm ci
+
+      - name: Integrate Arcana simulation and quests
+        run: node scripts/integrate-veilspire.mjs
+
+      - name: Run game and finance-simulation checks
+        working-directory: engine/veilspire
+        run: npm run check
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: engine/veilspire/dist
+          retention-days: 5
+
   deploy:
+    if: github.event_name == 'push'
+    needs: build
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v6
-
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v6
-
-      - name: Build Arcana site
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p dist
-          base64 --decode arcana/index.html.gz.b64 | gzip --decompress > dist/index.html
-          base64 --decode arcana/module.js.gz.b64 | gzip --decompress > dist/module.js
-          cp arcana/README.md dist/ABOUT.md
-          test -s dist/index.html
-          test -s dist/module.js
-          grep -q 'src="./module.js"' dist/index.html
-          grep -q 'Where <em>wealth</em>' dist/index.html
-          ! grep -q 'vinish-models.pages.dev' dist/index.html
-          ! grep -q 'GLTFLoader' dist/module.js
-          node --check dist/module.js
-          echo "Arcana HTML and JavaScript checks passed."
-
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v5
-        with:
-          path: dist
-
-      - name: Deploy to GitHub Pages
+      - name: Deploy Arcana to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
