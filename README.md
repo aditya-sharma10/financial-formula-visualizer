@@ -47,6 +47,10 @@ git submodule update --init --recursive
 - J: open the Royal Exchange finance quests
 - Escape: close the Royal Exchange / release pointer lock
 
+## Implementation roadmap
+
+See [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) for the staged build plan, system ownership, learning loop and acceptance criteria. The current PR is a prototype; browser CI and hands-on gameplay verification remain required before merge.
+
 ## Architecture
 
 ~~~text
